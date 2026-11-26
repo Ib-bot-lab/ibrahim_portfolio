@@ -1,7 +1,10 @@
 import { useRef } from 'react'
 import { motion, useInView, useScroll, useTransform } from 'framer-motion'
 
+import { isLowPower } from '../lib/device'
+
 const ease = [0.22, 1, 0.36, 1]
+const dur = isLowPower ? 0.6 : 1
 
 /** Splits text into words that slide up from a mask when scrolled into view. */
 export function SplitReveal({ text, as: Tag = 'h2', className = '', delay = 0, stagger = 0.045, once = true }) {
@@ -16,7 +19,7 @@ export function SplitReveal({ text, as: Tag = 'h2', className = '', delay = 0, s
             className="split__word"
             initial={{ y: '110%', rotate: 4 }}
             animate={inView ? { y: '0%', rotate: 0 } : {}}
-            transition={{ duration: 1, ease, delay: delay + i * stagger }}
+            transition={{ duration: dur, ease, delay: delay + i * stagger }}
           >
             {w}
           </motion.span>
@@ -33,10 +36,10 @@ export function FadeIn({ children, delay = 0, y = 40, className = '', as = 'div'
   return (
     <M
       className={className}
-      initial={{ opacity: 0, y }}
+      initial={{ opacity: 0, y: isLowPower ? Math.min(y, 20) : y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-8% 0px' }}
-      transition={{ duration: 1, ease, delay }}
+      transition={{ duration: dur, ease, delay: isLowPower ? Math.min(delay, 0.15) : delay }}
     >
       {children}
     </M>

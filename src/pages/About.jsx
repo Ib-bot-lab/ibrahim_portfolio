@@ -7,6 +7,7 @@ import Marquee from '../components/Marquee'
 import { FadeIn, ScrollWords, SplitReveal } from '../components/Reveal'
 import { experience, site, skills, marquee } from '../data/site'
 import Stats from '../sections/Stats'
+import { isLowPower } from '../lib/device'
 
 function Portrait() {
   const ref = useRef(null)
@@ -15,8 +16,8 @@ function Portrait() {
   const rotate = useTransform(scrollYProgress, [0, 1], [-4, 4])
   return (
     <div className="about__portrait" ref={ref}>
-      <motion.div className="about__portrait-bg" style={{ rotate }} />
-      <motion.img src="/hero.png" alt={site.name} style={{ y }} />
+      <motion.div className="about__portrait-bg" style={isLowPower ? undefined : { rotate }} />
+      <motion.img src="/hero.png" alt={site.name} style={isLowPower ? undefined : { y }} />
       <span className="about__portrait-tag">
         <i className="pulse-dot" /> Available for work
       </span>
@@ -102,8 +103,8 @@ export default function About() {
                   <motion.span
                     key={s}
                     className="skill"
-                    initial={{ opacity: 0, scale: 0.6 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
+                    initial={isLowPower ? false : { opacity: 0, scale: 0.6 }}
+                    whileInView={isLowPower ? undefined : { opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.2 + i * 0.04 }}
                     whileHover={{ y: -4 }}

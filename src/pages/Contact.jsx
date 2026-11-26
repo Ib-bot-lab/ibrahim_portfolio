@@ -5,6 +5,7 @@ import Footer from '../components/Footer'
 import Magnetic from '../components/Magnetic'
 import { FadeIn } from '../components/Reveal'
 import { site } from '../data/site'
+import { isLowPower } from '../lib/device'
 
 const soft = [0.22, 1, 0.36, 1]
 const waLink = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(site.whatsappMessage)}`
@@ -71,7 +72,7 @@ export default function Contact() {
 
             <motion.div
               className="wa-card__icon"
-              animate={{ rotate: [0, -8, 8, -4, 0] }}
+              animate={isLowPower ? undefined : { rotate: [0, -8, 8, -4, 0] }}
               transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 2.5, ease: 'easeInOut' }}
             >
               <WhatsAppIcon />

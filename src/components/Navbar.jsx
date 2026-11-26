@@ -2,6 +2,7 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { site } from '../data/site'
+import { isLowPower } from '../lib/device'
 
 const links = [
   { to: '/', label: 'Home' },
@@ -11,6 +12,25 @@ const links = [
 ]
 
 const ease = [0.76, 0, 0.24, 1]
+
+// Desktop: circular reveal. Phones: animating clip-path repaints the whole
+// screen every frame, so use a GPU-friendly fade + slide instead.
+const menuAnim = isLowPower
+  ? {
+      initial: { opacity: 0, y: -24 },
+      animate: { opacity: 1, y: 0 },
+      exit: { opacity: 0, y: -24 },
+      transition: { duration: 0.3, ease: 'easeOut' },
+    }
+  : {
+      initial: { clipPath: 'circle(0% at calc(100% - 60px) 50px)' },
+      animate: { clipPath: 'circle(150% at calc(100% - 60px) 50px)' },
+      exit: { clipPath: 'circle(0% at calc(100% - 60px) 50px)' },
+      transition: { duration: 0.9, ease },
+    }
+const itemDelay = isLowPower ? 0.08 : 0.25
+const itemStep = isLowPower ? 0.04 : 0.07
+const itemDuration = isLowPower ? 0.45 : 0.8
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
@@ -22,11 +42,20 @@ export default function Navbar() {
 
   useEffect(() => {
     let last = window.scrollY
-    const onScroll = () => {
+    let ticking = false
+    const update = () => {
+      ticking = false
       const y = window.scrollY
       setScrolled(y > 40)
       setHidden(y > last && y > 300)
       last = y
+    }
+    // at most one update per frame
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true
+        requestAnimationFrame(update)
+      }
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -55,14 +84,8 @@ export default function Navbar() {
 
       <AnimatePresence>
         {open && (
-          <motion.div
-            className="menu"
-            initial={{ clipPath: 'circle(0% at calc(100% - 60px) 50px)' }}
-            animate={{ clipPath: 'circle(150% at calc(100% - 60px) 50px)' }}
-            exit={{ clipPath: 'circle(0% at calc(100% - 60px) 50px)' }}
-            transition={{ duration: 0.9, ease }}
-          >
-            <div className="menu__glow" />
+          <motion.div className="menu" {...menuAnim}>
+            {!isLowPower && <div className="menu__glow" />}
             <ul className="menu__list">
               {links.map((l, i) => (
                 <li key={l.to} className="menu__item">
@@ -70,7 +93,7 @@ export default function Navbar() {
                     initial={{ y: '110%' }}
                     animate={{ y: 0 }}
                     exit={{ y: '110%' }}
-                    transition={{ duration: 0.8, ease, delay: 0.25 + i * 0.07 }}
+                    transition={{ duration: itemDuration, ease, delay: itemDelay + i * itemStep }}
                   >
                     <NavLink to={l.to} className="menu__link">
                       <small>0{i + 1}</small>
@@ -83,7 +106,7 @@ export default function Navbar() {
             <motion.div
               className="menu__foot"
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 0.6 } }}
+              animate={{ opacity: 1, transition: { delay: isLowPower ? 0.2 : 0.6 } }}
               exit={{ opacity: 0 }}
             >
               <a href={`mailto:${site.email}`}>{site.email}</a>

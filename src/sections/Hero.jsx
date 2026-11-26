@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTrans
 import { site } from '../data/site'
 import Magnetic from '../components/Magnetic'
 import SocialIcon from '../components/SocialIcon'
+import { isLowPower } from '../lib/device'
 
 const ease = [0.76, 0, 0.24, 1]
 const soft = [0.22, 1, 0.36, 1]
@@ -38,7 +39,7 @@ export default function Hero({ ready }) {
 
   const embers = useMemo(
     () =>
-      Array.from({ length: 22 }, (_, i) => ({
+      Array.from({ length: isLowPower ? 0 : 22 }, (_, i) => ({
         left: Math.random() * 100,
         size: 2 + Math.random() * 4,
         dur: 6 + Math.random() * 8,
@@ -64,7 +65,7 @@ export default function Hero({ ready }) {
   const go = ready ? 'show' : 'hide'
 
   return (
-    <section className="hero" ref={ref} onMouseMove={onMove}>
+    <section className="hero" ref={ref} onMouseMove={isLowPower ? undefined : onMove}>
       <motion.div className="hero__frame" style={{ scale: frameScale, borderRadius: frameRadius }}>
         {/* ── animated golden background ── */}
         <motion.div
@@ -188,7 +189,7 @@ export default function Hero({ ready }) {
         <motion.div className="hero__person-wrap" style={{ x: personX, scale: personScale }}>
           {/* continuous gentle left ↔ right sway */}
           <motion.div
-            animate={{ x: ['-6%', '6%'] }}
+            animate={isLowPower ? undefined : { x: ['-6%', '6%'] }}
             transition={{ duration: 5, ease: 'easeInOut', repeat: Infinity, repeatType: 'mirror' }}
           >
             <motion.img
@@ -196,8 +197,8 @@ export default function Hero({ ready }) {
               alt={site.name}
               className="hero__person"
               style={{ y: personY }}
-              initial={{ opacity: 0, y: 120, scale: 1.08, filter: 'blur(12px)' }}
-              animate={ready ? { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' } : {}}
+              initial={isLowPower ? { opacity: 0, y: 120 } : { opacity: 0, y: 120, scale: 1.08, filter: 'blur(12px)' }}
+              animate={ready ? (isLowPower ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }) : {}}
               transition={{ duration: 1.6, ease: soft, delay: 0.7 }}
             />
           </motion.div>

@@ -3360,6 +3360,58 @@ html.has-cursor * {
   }
 }
 
+/* ── Phones & touch devices: drop the effects that make the GPU struggle ── */
+@media (max-width: 860px), (hover: none) {
+  /* full-screen animated SVG noise repaints every frame */
+  .grain {
+    display: none;
+  }
+  /* live background blur is very costly on mobile GPUs */
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .nav__pill {
+    background: rgba(14, 14, 14, 0.92);
+  }
+  .chat {
+    background: rgba(16, 16, 16, 0.95);
+  }
+  /* radial gradients are already soft — the extra blur filters are pure cost */
+  .hero__glow,
+  .hero__blob,
+  .menu__glow,
+  .footer__glow,
+  .page-header__glow,
+  .wa-card__glow,
+  .login__glow,
+  .cover__orb {
+    filter: none !important;
+    mix-blend-mode: normal;
+  }
+  .hero__blob,
+  .footer__glow,
+  .page-header__glow,
+  .wa-card__glow,
+  .login__glow {
+    animation: none;
+  }
+  /* glowing particles and giant spinning rings */
+  .hero__embers,
+  .hero__arc {
+    display: none;
+  }
+  .hero__person {
+    filter: none !important;
+  }
+  /* every project cover had its own floating orb animating forever */
+  .cover__orb {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

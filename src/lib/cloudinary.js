@@ -1,3 +1,5 @@
+import { isLowPower } from './device'
+
 const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
 const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET
 
@@ -40,5 +42,7 @@ export function uploadImage(file, onProgress) {
 /** Ask Cloudinary for an optimised, resized version of an uploaded image. */
 export function optimized(url, width = 1600) {
   if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url
+  // phones don't need 1400–1600px wide images
+  if (isLowPower) width = Math.min(width, 800)
   return url.replace('/upload/', `/upload/f_auto,q_auto,w_${width}/`)
 }

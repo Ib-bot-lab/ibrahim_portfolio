@@ -1,16 +1,5 @@
 import { useEffect, useState } from 'react'
-import {
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  getDocs,
-  orderBy,
-  query,
-  serverTimestamp,
-  updateDoc,
-} from 'firebase/firestore'
-import { db, isFirebaseReady } from './firebase'
+import { isFirebaseReady, loadFirestore } from './firebase'
 import { sampleProjects } from '../data/projects'
 
 const COL = 'projects'
@@ -28,7 +17,8 @@ export function slugify(text = '') {
 
 export async function fetchProjects() {
   if (!isFirebaseReady) return sampleProjects
-  const snap = await getDocs(query(collection(db, COL), orderBy('order', 'asc')))
+  const { db, fs } = await loadFirestore()
+  const snap = await fs.getDocs(fs.query(fs.collection(db, COL), fs.orderBy('order', 'asc')))
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
 }
 
@@ -75,25 +65,29 @@ function clean(data) {
 }
 
 export async function createProject(data) {
-  await addDoc(collection(db, COL), { ...clean(data), createdAt: serverTimestamp(), updatedAt: serverTimestamp() })
+  const { db, fs } = await loadFirestore()
+  await fs.addDoc(fs.collection(db, COL), { ...clean(data), createdAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp() })
   return refresh()
 }
 
 export async function updateProject(id, data) {
-  await updateDoc(doc(db, COL, id), { ...clean(data), updatedAt: serverTimestamp() })
+  const { db, fs } = await loadFirestore()
+  await fs.updateDoc(fs.doc(db, COL, id), { ...clean(data), updatedAt: fs.serverTimestamp() })
   return refresh()
 }
 
 export async function removeProject(id) {
-  await deleteDoc(doc(db, COL, id))
+  const { db, fs } = await loadFirestore()
+  await fs.deleteDoc(fs.doc(db, COL, id))
   return refresh()
 }
 
 export async function importSampleProjects() {
+  const { db, fs } = await loadFirestore()
   for (const p of sampleProjects) {
     // eslint-disable-next-line no-unused-vars
     const { id, ...rest } = p
-    await addDoc(collection(db, COL), { ...clean(rest), createdAt: serverTimestamp(), updatedAt: serverTimestamp() })
+    await fs.addDoc(fs.collection(db, COL), { ...clean(rest), createdAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp() })
   }
   return refresh()
 }

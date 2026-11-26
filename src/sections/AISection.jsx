@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView } from 'framer-motion'
 import { aiServices } from '../data/site'
 import { SplitReveal, FadeIn } from '../components/Reveal'
+import { isLowPower } from '../lib/device'
 
 /* ── tiny inline icons ── */
 const icons = {
@@ -97,9 +98,11 @@ function NeuralBg() {
   useEffect(() => {
     const canvas = ref.current
     const ctx = canvas.getContext('2d')
-    let w, h, raf
-    const dpr = Math.min(window.devicePixelRatio, 2)
-    const nodes = Array.from({ length: 46 }, () => ({
+    let w, h
+    let raf = 0
+    let visible = false
+    const dpr = isLowPower ? 1 : Math.min(window.devicePixelRatio, 2)
+    const nodes = Array.from({ length: isLowPower ? 18 : 46 }, () => ({
       x: Math.random(),
       y: Math.random(),
       vx: (Math.random() - 0.5) * 0.0006,
@@ -144,12 +147,18 @@ function NeuralBg() {
         ctx.arc(n.x * w, n.y * h, pulse, 0, Math.PI * 2)
         ctx.fill()
       })
-      raf = requestAnimationFrame(draw)
+      raf = visible ? requestAnimationFrame(draw) : 0
     }
     resize()
-    raf = requestAnimationFrame(draw)
+    // Only animate while the section is on screen
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible && !raf) raf = requestAnimationFrame(draw)
+    })
+    io.observe(canvas)
     window.addEventListener('resize', resize)
     return () => {
+      io.disconnect()
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
     }

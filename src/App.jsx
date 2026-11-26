@@ -19,6 +19,7 @@ import NotFound from './pages/NotFound'
 const AdminLogin = lazy(() => import('./pages/AdminLogin'))
 const Admin = lazy(() => import('./pages/Admin'))
 import { useAuth } from './context/AuthContext'
+import { isLowPower } from './lib/device'
 
 export let lenis = null
 
@@ -35,7 +36,8 @@ export default function App() {
 
   // Smooth scrolling (disabled inside the admin area for normal form scrolling)
   useEffect(() => {
-    if (isAdmin) return
+    // Phones already scroll smoothly natively; Lenis only adds a constant rAF loop there
+    if (isAdmin || isLowPower) return
     lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) })
     let id
     const raf = (time) => {
@@ -63,7 +65,7 @@ export default function App() {
     <>
       {!loaded && !isAdmin && <Preloader onDone={finishLoading} />}
       <Cursor />
-      <Grain />
+      {!isLowPower && <Grain />}
       {!isAdmin && <Navbar />}
 
       <AnimatePresence

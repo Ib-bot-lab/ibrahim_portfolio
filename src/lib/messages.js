@@ -1,5 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, getDocs, orderBy, query, serverTimestamp } from 'firebase/firestore'
-import { db, isFirebaseReady } from './firebase'
+import { isFirebaseReady, loadFirestore } from './firebase'
 import { site } from '../data/site'
 
 /** Save a contact-form message to Firestore, or fall back to the mail app. */
@@ -9,21 +8,24 @@ export async function sendMessage({ name, email, budget, message }) {
     window.location.href = `mailto:${site.email}?subject=${encodeURIComponent('New project inquiry')}&body=${body}`
     return 'mailto'
   }
-  await addDoc(collection(db, 'messages'), {
+  const { db, fs } = await loadFirestore()
+  await fs.addDoc(fs.collection(db, 'messages'), {
     name: name.slice(0, 120),
     email: email.slice(0, 200),
     budget: (budget || '').slice(0, 60),
     message: message.slice(0, 5000),
-    createdAt: serverTimestamp(),
+    createdAt: fs.serverTimestamp(),
   })
   return 'saved'
 }
 
 export async function fetchMessages() {
-  const snap = await getDocs(query(collection(db, 'messages'), orderBy('createdAt', 'desc')))
+  const { db, fs } = await loadFirestore()
+  const snap = await fs.getDocs(fs.query(fs.collection(db, 'messages'), fs.orderBy('createdAt', 'desc')))
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
 }
 
-export function deleteMessage(id) {
-  return deleteDoc(doc(db, 'messages', id))
+export async function deleteMessage(id) {
+  const { db, fs } = await loadFirestore()
+  return fs.deleteDoc(fs.doc(db, 'messages', id))
 }

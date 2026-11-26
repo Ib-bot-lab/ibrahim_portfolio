@@ -5,11 +5,14 @@ import { useProjects } from '../lib/projects'
 import Cover from '../components/Cover'
 import { SplitReveal } from '../components/Reveal'
 import Magnetic from '../components/Magnetic'
+import { isLowPower } from '../lib/device'
 
 function StackCard({ project, index, total, progress }) {
   const target = 1 - (total - index) * 0.04
   const range = [index / total, 1]
-  const scale = useTransform(progress, range, [1, target])
+  // Skip scroll-linked scale on mobile — concurrent useTransform subscriptions
+  // on sticky composited layers cause continuous GPU repaints every scroll frame.
+  const scale = isLowPower ? 1 : useTransform(progress, range, [1, target])
 
   return (
     <div className="stack__item" style={{ top: `calc(12vh + ${index * 28}px)` }}>

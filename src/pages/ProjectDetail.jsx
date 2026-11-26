@@ -8,6 +8,7 @@ import Magnetic from '../components/Magnetic'
 import { FadeIn, SplitReveal } from '../components/Reveal'
 import { useProjects } from '../lib/projects'
 import { optimized } from '../lib/cloudinary'
+import { isLowPower } from '../lib/device'
 
 const soft = [0.22, 1, 0.36, 1]
 
@@ -20,8 +21,10 @@ export default function ProjectDetail() {
 
   const coverRef = useRef(null)
   const { scrollYProgress } = useScroll({ target: coverRef, offset: ['start end', 'end start'] })
-  const coverScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.86, 1, 1.04])
-  const coverY = useTransform(scrollYProgress, [0, 1], ['-6%', '6%'])
+  // Skip scroll-linked parallax on mobile — JS-driven transforms on every scroll
+  // frame cause dropped frames on phone GPUs; native scroll is smooth on its own.
+  const coverScale = useTransform(scrollYProgress, [0, 0.5, 1], isLowPower ? [1, 1, 1] : [0.86, 1, 1.04])
+  const coverY = useTransform(scrollYProgress, [0, 1], isLowPower ? ['0%', '0%'] : ['-6%', '6%'])
 
   if (loading) return <PageTransition><div className="container section">Loading…</div></PageTransition>
 

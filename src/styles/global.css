@@ -3361,7 +3361,7 @@ html.has-cursor * {
 }
 
 /* ── Phones & touch devices: drop the effects that make the GPU struggle ── */
-@media (max-width: 860px), (hover: none) {
+@media (max-width: 860px), (hover: none), (pointer: coarse) {
   /* full-screen animated SVG noise repaints every frame */
   .grain {
     display: none;

@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Paste these into Firebase Console → Firestore Database → Rules.
+// Replace the email below with the email of your admin account.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "you@example.com";
+    }
+
+    // Anyone can read projects; only you can write them.
+    match /projects/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Anyone can send a contact message; only you can read/delete them.
+    match /messages/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'budget', 'message', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.message is string && request.resource.data.message.size() <= 5000;
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+  }
+}
